@@ -60,11 +60,10 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
     /// <inheritdoc />
     public string MergeContent(string? existingContent, string newContent, string? sectionHeader, bool addAtTop)
     {
-        var builder = new StringBuilder();
-
         if (string.IsNullOrWhiteSpace(existingContent))
         {
             // New page - add page header and content
+            var builder = new StringBuilder();
             if (!string.IsNullOrWhiteSpace(sectionHeader))
             {
                 builder.AppendLine($"# {sectionHeader}");
@@ -75,7 +74,6 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
         }
 
         // Check if this PR is already in the content (avoid duplicates)
-        // Look for the PR title pattern in the new content and check if it exists
         var prTitleMatch = ExtractPrTitleFromContent(newContent);
         if (!string.IsNullOrEmpty(prTitleMatch) && existingContent.Contains(prTitleMatch))
         {
@@ -85,39 +83,28 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
 
         if (addAtTop)
         {
-            // Find the page header and insert new content right after it
-            var lines = existingContent.Split('\n');
-            var insertedContent = false;
-
-            foreach (var line in lines)
+            // Find the first line that starts with "# " (page header) and insert after it
+            var lines = existingContent.Split('\n').ToList();
+            var headerIndex = lines.FindIndex(l => l.TrimStart().StartsWith("# "));
+            
+            if (headerIndex >= 0)
             {
-                builder.AppendLine(line);
-                
-                // Insert after the main page header (# Title)
-                if (!insertedContent && line.StartsWith("# "))
-                {
-                    builder.AppendLine();
-                    builder.Append(newContent);
-                    insertedContent = true;
-                }
+                // Insert new content after the header (with a blank line)
+                lines.Insert(headerIndex + 1, "");
+                lines.Insert(headerIndex + 2, newContent.TrimEnd());
+                return string.Join("\n", lines);
             }
-
-            // If no header found, just prepend the content
-            if (!insertedContent)
+            else
             {
-                return newContent + Environment.NewLine + existingContent;
+                // No header found, prepend the content
+                return newContent + Environment.NewLine + Environment.NewLine + existingContent;
             }
         }
         else
         {
             // Add at the bottom
-            builder.Append(existingContent.TrimEnd());
-            builder.AppendLine();
-            builder.AppendLine();
-            builder.Append(newContent);
+            return existingContent.TrimEnd() + Environment.NewLine + Environment.NewLine + newContent;
         }
-
-        return builder.ToString();
     }
 
     /// <summary>
