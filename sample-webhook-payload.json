@@ -1,0 +1,119 @@
+{
+  "subscriptionId": "00000000-0000-0000-0000-000000000000",
+  "notificationId": 1,
+  "id": "00000000-0000-0000-0000-000000000000",
+  "eventType": "git.pullrequest.merged",
+  "publisherId": "tfs",
+  "message": {
+    "text": "John Doe merged pull request 123",
+    "html": "<a href=\"...\">John Doe</a> merged pull request <a href=\"...\">123</a>",
+    "markdown": "[John Doe](...) merged pull request [123](...)"
+  },
+  "detailedMessage": {
+    "text": "John Doe merged pull request 123 (Feature: Add new feature) from feature/new-feature to main",
+    "html": "...",
+    "markdown": "..."
+  },
+  "resource": {
+    "repository": {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "name": "MyRepository",
+      "url": "https://dev.azure.com/myorg/myproject/_apis/git/repositories/00000000-0000-0000-0000-000000000000",
+      "project": {
+        "id": "00000000-0000-0000-0000-000000000000",
+        "name": "MyProject",
+        "url": "https://dev.azure.com/myorg/_apis/projects/00000000-0000-0000-0000-000000000000",
+        "state": "wellFormed"
+      },
+      "defaultBranch": "refs/heads/main",
+      "remoteUrl": "https://dev.azure.com/myorg/myproject/_git/MyRepository"
+    },
+    "pullRequestId": 123,
+    "codeReviewId": 123,
+    "status": "completed",
+    "createdBy": {
+      "displayName": "John Doe",
+      "url": "https://dev.azure.com/myorg/_apis/identities/00000000-0000-0000-0000-000000000000",
+      "id": "00000000-0000-0000-0000-000000000000",
+      "uniqueName": "john.doe@example.com",
+      "imageUrl": "https://dev.azure.com/myorg/_api/_common/identityImage?id=00000000-0000-0000-0000-000000000000"
+    },
+    "creationDate": "2026-01-15T10:00:00Z",
+    "closedDate": "2026-01-15T14:30:00Z",
+    "title": "Feature: Add new feature",
+    "description": "This PR adds a new feature that does something amazing.\n\n## Changes\n- Added new component\n- Updated tests\n- Fixed bug in existing code",
+    "sourceRefName": "refs/heads/feature/new-feature",
+    "targetRefName": "refs/heads/main",
+    "mergeStatus": "succeeded",
+    "mergeId": "00000000-0000-0000-0000-000000000000",
+    "lastMergeSourceCommit": {
+      "commitId": "abc123def456789",
+      "url": "https://dev.azure.com/myorg/myproject/_apis/git/repositories/00000000-0000-0000-0000-000000000000/commits/abc123def456789"
+    },
+    "lastMergeTargetCommit": {
+      "commitId": "def456abc123789",
+      "url": "https://dev.azure.com/myorg/myproject/_apis/git/repositories/00000000-0000-0000-0000-000000000000/commits/def456abc123789"
+    },
+    "lastMergeCommit": {
+      "commitId": "merge789abc123def",
+      "url": "https://dev.azure.com/myorg/myproject/_apis/git/repositories/00000000-0000-0000-0000-000000000000/commits/merge789abc123def"
+    },
+    "reviewers": [
+      {
+        "reviewerUrl": "https://dev.azure.com/myorg/myproject/_apis/git/repositories/00000000-0000-0000-0000-000000000000/pullRequests/123/reviewers/00000000-0000-0000-0000-000000000001",
+        "vote": 10,
+        "displayName": "Jane Smith",
+        "url": "https://dev.azure.com/myorg/_apis/identities/00000000-0000-0000-0000-000000000001",
+        "id": "00000000-0000-0000-0000-000000000001",
+        "uniqueName": "jane.smith@example.com",
+        "isRequired": true
+      },
+      {
+        "reviewerUrl": "https://dev.azure.com/myorg/myproject/_apis/git/repositories/00000000-0000-0000-0000-000000000000/pullRequests/123/reviewers/00000000-0000-0000-0000-000000000002",
+        "vote": 5,
+        "displayName": "Bob Wilson",
+        "url": "https://dev.azure.com/myorg/_apis/identities/00000000-0000-0000-0000-000000000002",
+        "id": "00000000-0000-0000-0000-000000000002",
+        "uniqueName": "bob.wilson@example.com",
+        "isRequired": false
+      }
+    ],
+    "labels": [
+      {
+        "id": "label-1",
+        "name": "feature",
+        "active": true
+      },
+      {
+        "id": "label-2",
+        "name": "documentation",
+        "active": true
+      }
+    ],
+    "url": "https://dev.azure.com/myorg/myproject/_apis/git/repositories/00000000-0000-0000-0000-000000000000/pullRequests/123",
+    "_links": {
+      "web": {
+        "href": "https://dev.azure.com/myorg/myproject/_git/MyRepository/pullrequest/123"
+      },
+      "workItems": {
+        "href": "https://dev.azure.com/myorg/myproject/_apis/git/repositories/00000000-0000-0000-0000-000000000000/pullRequests/123/workitems"
+      }
+    }
+  },
+  "resourceVersion": "1.0",
+  "resourceContainers": {
+    "collection": {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "baseUrl": "https://dev.azure.com/myorg/"
+    },
+    "account": {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "baseUrl": "https://dev.azure.com/myorg/"
+    },
+    "project": {
+      "id": "00000000-0000-0000-0000-000000000000",
+      "baseUrl": "https://dev.azure.com/myorg/"
+    }
+  },
+  "createdDate": "2026-01-15T14:30:05Z"
+}

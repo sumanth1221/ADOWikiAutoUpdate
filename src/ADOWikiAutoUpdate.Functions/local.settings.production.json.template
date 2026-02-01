@@ -1,0 +1,45 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "YOUR_STORAGE_CONNECTION_STRING",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "APPLICATIONINSIGHTS_CONNECTION_STRING": "YOUR_APP_INSIGHTS_CONNECTION_STRING",
+    
+    "AzureDevOps__OrganizationUrl": "https://dev.azure.com/YOUR_ORGANIZATION",
+    "AzureDevOps__PersonalAccessToken": "@Microsoft.KeyVault(SecretUri=https://YOUR_KEYVAULT.vault.azure.net/secrets/AzureDevOpsPAT/)",
+    "AzureDevOps__DefaultProject": "YOUR_PROJECT",
+    "AzureDevOps__TimeoutSeconds": "30",
+    "AzureDevOps__UseManagedIdentity": "false",
+    
+    "Wiki__WikiName": "YOUR_WIKI_NAME",
+    "Wiki__WikiProject": "YOUR_PROJECT",
+    "Wiki__BasePath": "/Release-Notes",
+    "Wiki__PageNamingPattern": "{Year}/{Month}/{Repository}",
+    "Wiki__GroupByDate": "true",
+    "Wiki__IncludeWorkItems": "true",
+    "Wiki__IncludeReviewers": "true",
+    "Wiki__IncludeDescription": "true",
+    "Wiki__IncludeLabels": "true",
+    "Wiki__MaxDescriptionLength": "500",
+    "Wiki__DateFormat": "yyyy-MM-dd HH:mm",
+    "Wiki__NewestFirst": "true",
+    
+    "Webhook__SharedSecret": "@Microsoft.KeyVault(SecretUri=https://YOUR_KEYVAULT.vault.azure.net/secrets/WebhookSecret/)",
+    "Webhook__ValidateSignature": "true",
+    "Webhook__MaxPayloadSizeBytes": "1048576",
+    "Webhook__OnlyCompletedPullRequests": "true",
+    "Webhook__AllowedTargetBranches__0": "refs/heads/main",
+    "Webhook__AllowedTargetBranches__1": "refs/heads/master",
+    "Webhook__ExcludedLabels__0": "no-wiki",
+    "Webhook__ExcludedLabels__1": "skip-release-notes",
+    
+    "Resilience__MaxRetryAttempts": "3",
+    "Resilience__RetryDelayMilliseconds": "1000",
+    "Resilience__UseExponentialBackoff": "true",
+    "Resilience__MaxRetryDelayMilliseconds": "30000",
+    "Resilience__CircuitBreakerFailureThreshold": "5",
+    "Resilience__CircuitBreakerSamplingDurationSeconds": "30",
+    "Resilience__CircuitBreakerBreakDurationSeconds": "30",
+    "Resilience__TimeoutSeconds": "30"
+  }
+}
