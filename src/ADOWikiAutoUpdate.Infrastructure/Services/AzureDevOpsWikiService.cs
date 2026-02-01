@@ -95,13 +95,16 @@ public sealed class AzureDevOpsWikiService : IWikiService
         string? eTag = null,
         CancellationToken cancellationToken = default)
     {
-        var encodedPath = Uri.EscapeDataString(pagePath);
-        var url = $"{project}/_apis/wiki/wikis/{wikiName}/pages?path={encodedPath}&api-version={ApiVersion}";
-
-        _logger.LogDebug("Creating/updating wiki page at: {Url}", url);
+        _logger.LogDebug("Creating/updating wiki page at path: {Path}", pagePath);
 
         try
         {
+            // Ensure all ancestor pages exist before creating the target page
+            await EnsureAncestorPagesExistAsync(project, wikiName, pagePath, cancellationToken);
+
+            var encodedPath = Uri.EscapeDataString(pagePath);
+            var url = $"{project}/_apis/wiki/wikis/{wikiName}/pages?path={encodedPath}&api-version={ApiVersion}";
+
             var requestBody = new { content };
             var jsonContent = new StringContent(
                 JsonSerializer.Serialize(requestBody),
@@ -144,6 +147,80 @@ public sealed class AzureDevOpsWikiService : IWikiService
         {
             _logger.LogError(ex, "Error updating wiki page: {Path}", pagePath);
             return WikiUpdateResult.Failure(pagePath, 0, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// Ensures all ancestor pages exist for a given path.
+    /// Creates them with placeholder content if they don't exist.
+    /// </summary>
+    private async Task EnsureAncestorPagesExistAsync(
+        string project,
+        string wikiName,
+        string pagePath,
+        CancellationToken cancellationToken)
+    {
+        var pathParts = pagePath.Trim('/').Split('/');
+        
+        // We need to create all parent pages (all except the last part)
+        var currentPath = "";
+        for (int i = 0; i < pathParts.Length - 1; i++)
+        {
+            currentPath += "/" + pathParts[i];
+            
+            // Check if page exists
+            var existingPage = await GetPageContentAsync(project, wikiName, currentPath, cancellationToken);
+            
+            if (existingPage == null)
+            {
+                _logger.LogInformation("Creating ancestor page: {Path}", currentPath);
+                
+                // Create the ancestor page with placeholder content
+                var ancestorContent = $"# {pathParts[i].Replace("-", " ")}\n\nThis page contains sub-pages.";
+                await CreatePageDirectAsync(project, wikiName, currentPath, ancestorContent, cancellationToken);
+            }
+        }
+    }
+
+    /// <summary>
+    /// Creates a page directly without recursively checking ancestors.
+    /// Used for creating ancestor pages.
+    /// </summary>
+    private async Task CreatePageDirectAsync(
+        string project,
+        string wikiName,
+        string pagePath,
+        string content,
+        CancellationToken cancellationToken)
+    {
+        var encodedPath = Uri.EscapeDataString(pagePath);
+        var url = $"{project}/_apis/wiki/wikis/{wikiName}/pages?path={encodedPath}&api-version={ApiVersion}";
+
+        var requestBody = new { content };
+        var jsonContent = new StringContent(
+            JsonSerializer.Serialize(requestBody),
+            Encoding.UTF8,
+            "application/json");
+
+        var request = new HttpRequestMessage(HttpMethod.Put, url)
+        {
+            Content = jsonContent
+        };
+
+        var response = await _httpClient.SendAsync(request, cancellationToken);
+
+        if (response.IsSuccessStatusCode)
+        {
+            _logger.LogInformation("Created ancestor page: {Path}", pagePath);
+        }
+        else
+        {
+            var errorContent = await response.Content.ReadAsStringAsync(cancellationToken);
+            _logger.LogWarning(
+                "Failed to create ancestor page {Path}. Status: {StatusCode}, Error: {Error}",
+                pagePath,
+                response.StatusCode,
+                errorContent);
         }
     }
 
