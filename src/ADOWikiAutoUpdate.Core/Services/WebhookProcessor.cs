@@ -240,7 +240,46 @@ public sealed class WebhookProcessor : IWebhookProcessor
 
     private static string GetSectionHeader(PullRequest pullRequest)
     {
+        // Extract feature name from source branch for a better header
+        var sourceBranch = pullRequest.SourceBranch ?? "";
+        
+        // Remove refs/heads/ prefix
+        if (sourceBranch.StartsWith("refs/heads/", StringComparison.OrdinalIgnoreCase))
+        {
+            sourceBranch = sourceBranch["refs/heads/".Length..];
+        }
+
+        // If it's a feature branch, create a header from the feature path
+        if (sourceBranch.StartsWith("feature/", StringComparison.OrdinalIgnoreCase))
+        {
+            var featurePath = sourceBranch["feature/".Length..];
+            var parts = featurePath.Split('/');
+            
+            if (parts.Length >= 2)
+            {
+                // e.g., "tool1/add-logging" -> "Tool1 - Add Logging"
+                var toolName = ToTitleCase(parts[0]);
+                var functionality = ToTitleCase(parts[^1]); // Last part
+                return $"{toolName} - {functionality}";
+            }
+            else if (parts.Length == 1)
+            {
+                return ToTitleCase(parts[0]);
+            }
+        }
+
+        // Fallback to repository-based header
         var completedDate = pullRequest.CompletedDate ?? DateTimeOffset.UtcNow;
         return $"Release Notes - {pullRequest.RepositoryName} ({completedDate:MMMM yyyy})";
+    }
+
+    private static string ToTitleCase(string input)
+    {
+        if (string.IsNullOrEmpty(input))
+            return input;
+
+        // Replace hyphens and underscores with spaces, then title case
+        var words = input.Replace("-", " ", StringComparison.Ordinal).Replace("_", " ", StringComparison.Ordinal).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return string.Join(" ", words.Select(w => char.ToUpperInvariant(w[0]) + w[1..].ToLowerInvariant()));
     }
 }

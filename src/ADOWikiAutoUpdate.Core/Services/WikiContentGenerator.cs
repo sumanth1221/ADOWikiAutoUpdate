@@ -40,6 +40,18 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
     /// <inheritdoc />
     public string GeneratePagePath(PullRequest pullRequest)
     {
+        // Extract feature path from source branch (e.g., feature/tool1/add-logging -> tool1/add-logging)
+        var featurePath = ExtractFeaturePath(pullRequest.SourceBranch);
+        
+        if (!string.IsNullOrEmpty(featurePath))
+        {
+            // Use feature-based path: /Release-Notes/features/{tool}/{functionality}
+            var fullPath = $"{_settings.BasePath.TrimEnd('/')}/features/{featurePath}";
+            _logger.LogDebug("Generated wiki path from feature branch: {WikiPath}", fullPath);
+            return fullPath;
+        }
+        
+        // Fallback to date-based path for non-feature branches
         var completedDate = pullRequest.CompletedDate ?? DateTimeOffset.UtcNow;
         
         var path = _settings.PageNamingPattern
@@ -51,10 +63,43 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
             .Replace("{Date}", completedDate.ToString("yyyy-MM-dd"))
             .Replace("{Project}", SanitizeForPath(pullRequest.ProjectName));
 
-        var fullPath = $"{_settings.BasePath.TrimEnd('/')}/{path.TrimStart('/')}";
+        var fullPathFallback = $"{_settings.BasePath.TrimEnd('/')}/{path.TrimStart('/')}";
         
-        _logger.LogDebug("Generated wiki path: {WikiPath}", fullPath);
-        return fullPath;
+        _logger.LogDebug("Generated wiki path: {WikiPath}", fullPathFallback);
+        return fullPathFallback;
+    }
+
+    /// <summary>
+    /// Extracts the feature path from a source branch name.
+    /// E.g., "refs/heads/feature/tool1/add-logging" -> "tool1/add-logging"
+    /// E.g., "feature/tool1/add-logging" -> "tool1/add-logging"
+    /// </summary>
+    private static string? ExtractFeaturePath(string? sourceBranch)
+    {
+        if (string.IsNullOrEmpty(sourceBranch))
+            return null;
+
+        // Remove refs/heads/ prefix if present
+        var branch = sourceBranch;
+        if (branch.StartsWith("refs/heads/", StringComparison.OrdinalIgnoreCase))
+        {
+            branch = branch["refs/heads/".Length..];
+        }
+
+        // Check if it's a feature branch
+        if (branch.StartsWith("feature/", StringComparison.OrdinalIgnoreCase))
+        {
+            // Extract everything after "feature/"
+            var featurePart = branch["feature/".Length..];
+            
+            // Sanitize each path segment
+            var segments = featurePart.Split('/');
+            var sanitizedSegments = segments.Select(s => SanitizeForPath(s)).ToArray();
+            
+            return string.Join("/", sanitizedSegments);
+        }
+
+        return null;
     }
 
     /// <inheritdoc />
