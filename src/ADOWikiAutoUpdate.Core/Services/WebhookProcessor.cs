@@ -238,13 +238,9 @@ public sealed class WebhookProcessor : IWebhookProcessor
             .ToList();
     }
 
-    private string? GetSectionHeader(PullRequest pullRequest)
+    private static string GetSectionHeader(PullRequest pullRequest)
     {
-        if (_wikiSettings.GroupByDate)
-        {
-            return null; // Section header is included in the content
-        }
-
-        return $"Release Notes - {pullRequest.RepositoryName}";
+        var completedDate = pullRequest.CompletedDate ?? DateTimeOffset.UtcNow;
+        return $"Release Notes - {pullRequest.RepositoryName} ({completedDate:MMMM yyyy})";
     }
 }

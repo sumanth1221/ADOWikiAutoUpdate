@@ -64,7 +64,7 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
 
         if (string.IsNullOrWhiteSpace(existingContent))
         {
-            // New page
+            // New page - add page header and content
             if (!string.IsNullOrWhiteSpace(sectionHeader))
             {
                 builder.AppendLine($"# {sectionHeader}");
@@ -74,40 +74,38 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
             return builder.ToString();
         }
 
+        // Check if this PR is already in the content (avoid duplicates)
+        // Look for the PR title pattern in the new content and check if it exists
+        var prTitleMatch = ExtractPrTitleFromContent(newContent);
+        if (!string.IsNullOrEmpty(prTitleMatch) && existingContent.Contains(prTitleMatch))
+        {
+            _logger.LogInformation("PR entry already exists in wiki page, skipping duplicate");
+            return existingContent;
+        }
+
         if (addAtTop)
         {
-            // Find the first entry section and insert before it
+            // Find the page header and insert new content right after it
             var lines = existingContent.Split('\n');
-            var headerInserted = false;
-            var contentInserted = false;
+            var insertedContent = false;
 
             foreach (var line in lines)
             {
-                // Skip the main header
-                if (!headerInserted && line.StartsWith("# "))
-                {
-                    builder.AppendLine(line);
-                    builder.AppendLine();
-                    builder.Append(newContent);
-                    builder.AppendLine();
-                    headerInserted = true;
-                    contentInserted = true;
-                    continue;
-                }
-
-                if (!contentInserted && line.StartsWith("## "))
-                {
-                    builder.Append(newContent);
-                    builder.AppendLine();
-                    contentInserted = true;
-                }
-
                 builder.AppendLine(line);
+                
+                // Insert after the main page header (# Title)
+                if (!insertedContent && line.StartsWith("# "))
+                {
+                    builder.AppendLine();
+                    builder.Append(newContent);
+                    insertedContent = true;
+                }
             }
 
-            if (!contentInserted)
+            // If no header found, just prepend the content
+            if (!insertedContent)
             {
-                builder.Append(newContent);
+                return newContent + Environment.NewLine + existingContent;
             }
         }
         else
@@ -120,6 +118,27 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
         }
 
         return builder.ToString();
+    }
+
+    /// <summary>
+    /// Extracts the PR title pattern from generated content to check for duplicates.
+    /// </summary>
+    private static string? ExtractPrTitleFromContent(string content)
+    {
+        // Look for pattern: ### [Title](url) or | **PR** | [#123]
+        var titleMatch = Regex.Match(content, @"### \[(.+?)\]\(");
+        if (titleMatch.Success)
+        {
+            return $"### [{titleMatch.Groups[1].Value}]";
+        }
+
+        var prMatch = Regex.Match(content, @"\| \*\*PR\*\* \| \[#(\d+)\]");
+        if (prMatch.Success)
+        {
+            return $"[#{prMatch.Groups[1].Value}]";
+        }
+
+        return null;
     }
 
     private string GenerateDefaultContent(PullRequest pullRequest)
