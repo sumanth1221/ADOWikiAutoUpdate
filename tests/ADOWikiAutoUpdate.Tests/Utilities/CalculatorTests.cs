@@ -1,0 +1,200 @@
+using ADOWikiAutoUpdate.Core.Utilities;
+using Xunit;
+
+namespace ADOWikiAutoUpdate.Tests.Utilities;
+
+/// <summary>
+/// Unit tests for the Calculator class.
+/// </summary>
+public class CalculatorTests
+{
+    #region Add Tests
+
+    [Fact]
+    public void Add_TwoPositiveNumbers_ReturnsCorrectSum()
+    {
+        // Arrange
+        double a = 5;
+        double b = 3;
+
+        // Act
+        var result = Calculator.Add(a, b);
+
+        // Assert
+        Assert.Equal(8, result);
+    }
+
+    [Fact]
+    public void Add_TwoNegativeNumbers_ReturnsCorrectSum()
+    {
+        // Arrange
+        double a = -5;
+        double b = -3;
+
+        // Act
+        var result = Calculator.Add(a, b);
+
+        // Assert
+        Assert.Equal(-8, result);
+    }
+
+    [Fact]
+    public void Add_PositiveAndNegativeNumber_ReturnsCorrectSum()
+    {
+        // Arrange
+        double a = 10;
+        double b = -4;
+
+        // Act
+        var result = Calculator.Add(a, b);
+
+        // Assert
+        Assert.Equal(6, result);
+    }
+
+    [Fact]
+    public void Add_WithZero_ReturnsOtherNumber()
+    {
+        // Arrange & Act
+        var result1 = Calculator.Add(5, 0);
+        var result2 = Calculator.Add(0, 7);
+
+        // Assert
+        Assert.Equal(5, result1);
+        Assert.Equal(7, result2);
+    }
+
+    [Fact]
+    public void Add_MultipleNumbers_ReturnsCorrectSum()
+    {
+        // Arrange & Act
+        var result = Calculator.Add(1, 2, 3, 4, 5);
+
+        // Assert
+        Assert.Equal(15, result);
+    }
+
+    [Fact]
+    public void Add_EmptyArray_ThrowsArgumentException()
+    {
+        // Arrange & Act & Assert
+        Assert.Throws<ArgumentException>(() => Calculator.Add(Array.Empty<double>()));
+    }
+
+    [Fact]
+    public void Add_DecimalNumbers_ReturnsCorrectSum()
+    {
+        // Arrange
+        double a = 3.5;
+        double b = 2.5;
+
+        // Act
+        var result = Calculator.Add(a, b);
+
+        // Assert
+        Assert.Equal(6.0, result);
+    }
+
+    #endregion
+
+    #region Subtract Tests
+
+    [Fact]
+    public void Subtract_TwoPositiveNumbers_ReturnsCorrectDifference()
+    {
+        // Arrange
+        double a = 10;
+        double b = 4;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(6, result);
+    }
+
+    [Fact]
+    public void Subtract_NegativeFromPositive_ReturnsCorrectDifference()
+    {
+        // Arrange
+        double a = 5;
+        double b = -3;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(8, result);
+    }
+
+    [Fact]
+    public void Subtract_PositiveFromNegative_ReturnsCorrectDifference()
+    {
+        // Arrange
+        double a = -5;
+        double b = 3;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(-8, result);
+    }
+
+    [Fact]
+    public void Subtract_WithZero_ReturnsOriginalNumber()
+    {
+        // Arrange & Act
+        var result = Calculator.Subtract(10, 0);
+
+        // Assert
+        Assert.Equal(10, result);
+    }
+
+    [Fact]
+    public void Subtract_MultipleNumbers_ReturnsCorrectDifference()
+    {
+        // Arrange & Act
+        var result = Calculator.Subtract(100, 20, 30, 10);
+
+        // Assert
+        Assert.Equal(40, result);
+    }
+
+    [Fact]
+    public void Subtract_SingleNumber_ThrowsArgumentException()
+    {
+        // Arrange & Act & Assert
+        Assert.Throws<ArgumentException>(() => Calculator.Subtract(5));
+    }
+
+    [Fact]
+    public void Subtract_DecimalNumbers_ReturnsCorrectDifference()
+    {
+        // Arrange
+        double a = 10.5;
+        double b = 4.3;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(6.2, result, 10); // Use precision for floating point comparison
+    }
+
+    [Fact]
+    public void Subtract_LargerFromSmaller_ReturnsNegativeResult()
+    {
+        // Arrange
+        double a = 5;
+        double b = 10;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(-5, result);
+    }
+
+    #endregion
+}
