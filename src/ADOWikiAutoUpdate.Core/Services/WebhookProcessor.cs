@@ -126,6 +126,16 @@ public sealed class WebhookProcessor : IWebhookProcessor
                 GetSectionHeader(pullRequest),
                 _wikiSettings.NewestFirst);
 
+            // Check if wiki write is disabled (dry-run mode)
+            if (_webhookSettings.SkipWikiWrite)
+            {
+                _logger.LogInformation(
+                    "SkipWikiWrite is enabled - skipping wiki update for PR #{PullRequestId}. Would have written to {WikiPath}",
+                    pullRequestId,
+                    pagePath);
+                return WikiUpdateResult.Success(pagePath, pullRequestId, "Skipped (SkipWikiWrite enabled)");
+            }
+
             // Update wiki
             var result = await _wikiService.CreateOrUpdatePageAsync(
                 _wikiSettings.WikiProject,
@@ -268,20 +278,22 @@ public sealed class WebhookProcessor : IWebhookProcessor
         }
 
         _logger.LogDebug(
-            "Processing check - EventType: {EventType}, Status: {Status}, TargetBranch: {Branch}",
+            "Processing check - EventType: {EventType}, Status: {Status}, MergeStatus: {MergeStatus}, TargetBranch: {Branch}",
             payload.EventType,
             resource.Status,
+            resource.MergeStatus,
             resource.TargetRefName);
 
-        // Check if PR is completed - accept both "completed" status and "merged" event type
+        // Check if PR is actually completed - MUST have "completed" status
+        // Note: "git.pullrequest.merged" event fires even for merge conflict checks,
+        // so we must verify the PR status is actually "completed"
         if (_webhookSettings.OnlyCompletedPullRequests)
         {
             var isCompleted = string.Equals(resource.Status, "completed", StringComparison.OrdinalIgnoreCase);
-            var isMergedEvent = string.Equals(payload.EventType, "git.pullrequest.merged", StringComparison.OrdinalIgnoreCase);
             
-            if (!isCompleted && !isMergedEvent)
+            if (!isCompleted)
             {
-                _logger.LogDebug("Skipping: PR status is {Status} and event is {EventType}", resource.Status, payload.EventType);
+                _logger.LogDebug("Skipping: PR status is '{Status}', not 'completed'", resource.Status);
                 return false;
             }
         }
