@@ -44,6 +44,21 @@ public static class Calculator
     }
 
     /// <summary>
+    /// Increments a number by 1.
+    /// </summary>
+    /// <param name="value">The number to increment.</param>
+    /// <returns>The value plus 1.</returns>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Increment(5); // Returns 6
+    /// </code>
+    /// </example>
+    public static double Increment(double value)
+    {
+        return value + 1;
+    }
+
+    /// <summary>
     /// Subtracts the second number from the first.
     /// </summary>
     /// <param name="a">The number to subtract from.</param>
