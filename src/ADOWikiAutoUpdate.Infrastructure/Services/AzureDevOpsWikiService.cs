@@ -18,6 +18,7 @@ public sealed class AzureDevOpsWikiService : IWikiService
     private readonly AzureDevOpsSettings _settings;
     private readonly ILogger<AzureDevOpsWikiService> _logger;
     private const string ApiVersion = "7.1";
+    private static readonly JsonSerializerOptions JsonOptions = new() { PropertyNameCaseInsensitive = true };
 
     public AzureDevOpsWikiService(
         HttpClient httpClient,
@@ -74,8 +75,10 @@ public sealed class AzureDevOpsWikiService : IWikiService
             response.EnsureSuccessStatusCode();
 
             var content = await response.Content.ReadAsStringAsync(cancellationToken);
-            var page = JsonSerializer.Deserialize<WikiPageResponse>(content);
+            var page = JsonSerializer.Deserialize<WikiPageResponse>(content, JsonOptions);
             var eTag = response.Headers.ETag?.Tag ?? "";
+
+            _logger.LogDebug("Retrieved existing wiki page content: {ContentLength} chars", page?.Content?.Length ?? 0);
 
             return (page?.Content ?? "", eTag);
         }
