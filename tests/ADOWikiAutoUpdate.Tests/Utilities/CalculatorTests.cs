@@ -185,4 +185,38 @@ public class CalculatorTests
     }
 
     #endregion
+
+    #region Negate Tests
+
+    [Fact]
+    public void Negate_PositiveNumber_ReturnsNegative()
+    {
+        // Arrange & Act
+        var result = Calculator.Negate(5);
+
+        // Assert
+        Assert.Equal(-5, result);
+    }
+
+    [Fact]
+    public void Negate_NegativeNumber_ReturnsPositive()
+    {
+        // Arrange & Act
+        var result = Calculator.Negate(-3);
+
+        // Assert
+        Assert.Equal(3, result);
+    }
+
+    [Fact]
+    public void Negate_Zero_ReturnsZero()
+    {
+        // Arrange & Act
+        var result = Calculator.Negate(0);
+
+        // Assert
+        Assert.Equal(0, result);
+    }
+
+    #endregion
 }

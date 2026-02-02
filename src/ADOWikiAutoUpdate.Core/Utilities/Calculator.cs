@@ -84,4 +84,20 @@ public static class Calculator
         }
         return result;
     }
+
+    /// <summary>
+    /// Negates a number (returns its additive inverse).
+    /// </summary>
+    /// <param name="value">The number to negate.</param>
+    /// <returns>The negated value.</returns>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Negate(5); // Returns -5
+    /// var result2 = Calculator.Negate(-3); // Returns 3
+    /// </code>
+    /// </example>
+    public static double Negate(double value)
+    {
+        return -value;
+    }
 }
