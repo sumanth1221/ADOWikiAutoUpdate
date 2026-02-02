@@ -40,6 +40,11 @@ public static class ServiceCollectionExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
+        services.AddOptions<AISettings>()
+            .BindConfiguration(AISettings.SectionName)
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
         // Register core services
         services.AddScoped<IWikiContentGenerator, WikiContentGenerator>();
         services.AddScoped<IWebhookValidator, WebhookValidator>();
@@ -48,6 +53,7 @@ public static class ServiceCollectionExtensions
         // Register HTTP clients with resilience
         services.AddWikiHttpClient();
         services.AddPullRequestHttpClient();
+        services.AddAIHttpClient();
 
         return services;
     }
@@ -71,6 +77,19 @@ public static class ServiceCollectionExtensions
             .ConfigureHttpClient((sp, client) =>
             {
                 var settings = sp.GetRequiredService<IOptions<AzureDevOpsSettings>>().Value;
+                client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
+            })
+            .AddStandardResilienceHandler();
+
+        return services;
+    }
+
+    private static IServiceCollection AddAIHttpClient(this IServiceCollection services)
+    {
+        services.AddHttpClient<IAIContentService, AzureAIContentService>()
+            .ConfigureHttpClient((sp, client) =>
+            {
+                var settings = sp.GetRequiredService<IOptions<AISettings>>().Value;
                 client.Timeout = TimeSpan.FromSeconds(settings.TimeoutSeconds);
             })
             .AddStandardResilienceHandler();
