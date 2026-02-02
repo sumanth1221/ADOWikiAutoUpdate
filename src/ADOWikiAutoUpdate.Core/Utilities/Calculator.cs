@@ -42,4 +42,46 @@ public static class Calculator
         }
         return sum;
     }
+
+    /// <summary>
+    /// Subtracts the second number from the first.
+    /// </summary>
+    /// <param name="a">The number to subtract from.</param>
+    /// <param name="b">The number to subtract.</param>
+    /// <returns>The difference of a minus b.</returns>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Subtract(10, 3); // Returns 7
+    /// </code>
+    /// </example>
+    public static double Subtract(double a, double b)
+    {
+        return a - b;
+    }
+
+    /// <summary>
+    /// Subtracts multiple numbers from the first number sequentially.
+    /// </summary>
+    /// <param name="numbers">An array of numbers where the first is the minuend and the rest are subtrahends.</param>
+    /// <returns>The result of sequential subtraction.</returns>
+    /// <exception cref="ArgumentException">Thrown when the numbers array has fewer than 2 elements.</exception>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Subtract(20, 5, 3); // Returns 12 (20 - 5 - 3)
+    /// </code>
+    /// </example>
+    public static double Subtract(params double[] numbers)
+    {
+        if (numbers == null || numbers.Length < 2)
+        {
+            throw new ArgumentException("At least two numbers must be provided.", nameof(numbers));
+        }
+
+        double result = numbers[0];
+        for (int i = 1; i < numbers.Length; i++)
+        {
+            result -= numbers[i];
+        }
+        return result;
+    }
 }

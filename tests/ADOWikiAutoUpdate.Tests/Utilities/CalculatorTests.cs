@@ -96,4 +96,93 @@ public class CalculatorTests
     }
 
     #endregion
+
+    #region Subtract Tests
+
+    [Fact]
+    public void Subtract_TwoPositiveNumbers_ReturnsCorrectDifference()
+    {
+        // Arrange
+        double a = 10;
+        double b = 3;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(7, result);
+    }
+
+    [Fact]
+    public void Subtract_TwoNegativeNumbers_ReturnsCorrectDifference()
+    {
+        // Arrange
+        double a = -5;
+        double b = -3;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(-2, result);
+    }
+
+    [Fact]
+    public void Subtract_PositiveFromNegative_ReturnsCorrectDifference()
+    {
+        // Arrange
+        double a = -5;
+        double b = 3;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(-8, result);
+    }
+
+    [Fact]
+    public void Subtract_WithZero_ReturnsCorrectResult()
+    {
+        // Arrange & Act
+        var result1 = Calculator.Subtract(5, 0);
+        var result2 = Calculator.Subtract(0, 7);
+
+        // Assert
+        Assert.Equal(5, result1);
+        Assert.Equal(-7, result2);
+    }
+
+    [Fact]
+    public void Subtract_MultipleNumbers_ReturnsCorrectDifference()
+    {
+        // Arrange & Act
+        var result = Calculator.Subtract(20, 5, 3, 2);
+
+        // Assert
+        Assert.Equal(10, result); // 20 - 5 - 3 - 2 = 10
+    }
+
+    [Fact]
+    public void Subtract_SingleNumber_ThrowsArgumentException()
+    {
+        // Arrange & Act & Assert
+        Assert.Throws<ArgumentException>(() => Calculator.Subtract(new double[] { 5 }));
+    }
+
+    [Fact]
+    public void Subtract_DecimalNumbers_ReturnsCorrectDifference()
+    {
+        // Arrange
+        double a = 10.5;
+        double b = 3.3;
+
+        // Act
+        var result = Calculator.Subtract(a, b);
+
+        // Assert
+        Assert.Equal(7.2, result, 10); // Using precision for floating point
+    }
+
+    #endregion
 }
