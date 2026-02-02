@@ -186,40 +186,6 @@ public class CalculatorTests
 
     #endregion
 
-    #region Decrement Tests
-
-    [Fact]
-    public void Decrement_PositiveNumber_ReturnsValueMinusOne()
-    {
-        // Arrange & Act
-        var result = Calculator.Decrement(5);
-
-        // Assert
-        Assert.Equal(4, result);
-    }
-
-    [Fact]
-    public void Decrement_NegativeNumber_ReturnsValueMinusOne()
-    {
-        // Arrange & Act
-        var result = Calculator.Decrement(-3);
-
-        // Assert
-        Assert.Equal(-4, result);
-    }
-
-    [Fact]
-    public void Decrement_Zero_ReturnsNegativeOne()
-    {
-        // Arrange & Act
-        var result = Calculator.Decrement(0);
-
-        // Assert
-        Assert.Equal(-1, result);
-    }
-
-    #endregion
-
     #region Negate Tests
 
     [Fact]

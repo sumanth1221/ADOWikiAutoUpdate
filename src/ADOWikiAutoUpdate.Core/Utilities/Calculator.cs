@@ -86,21 +86,6 @@ public static class Calculator
     }
 
     /// <summary>
-    /// Decrements a number by 1.
-    /// </summary>
-    /// <param name="value">The number to decrement.</param>
-    /// <returns>The value minus 1.</returns>
-    /// <example>
-    /// <code>
-    /// var result = Calculator.Decrement(5); // Returns 4
-    /// </code>
-    /// </example>
-    public static double Decrement(double value)
-    {
-        return value - 1;
-    }
-
-    /// <summary>
     /// Negates a number (returns its additive inverse).
     /// </summary>
     /// <param name="value">The number to negate.</param>
