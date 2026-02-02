@@ -254,7 +254,7 @@ public sealed class AzureDevOpsWikiService : IWikiService
         public int Order { get; set; }
         public bool IsParentPage { get; set; }
         public string? GitItemPath { get; set; }
-        public string? SubPages { get; set; }
+        public List<object>? SubPages { get; set; }
         public string? Url { get; set; }
         public string? RemoteUrl { get; set; }
     }
