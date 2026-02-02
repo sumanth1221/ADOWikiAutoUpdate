@@ -43,8 +43,11 @@ public class WikiContentGeneratorTests
     [Fact]
     public void GeneratePagePath_ShouldGenerateCorrectPath()
     {
-        // Arrange
-        var pullRequest = CreateTestPullRequest();
+        // Arrange - use a non-feature branch to test date-based path
+        var pullRequest = CreateTestPullRequest() with 
+        { 
+            SourceBranch = "refs/heads/bugfix/test-fix" 
+        };
 
         // Act
         var path = _generator.GeneratePagePath(pullRequest);
@@ -53,6 +56,22 @@ public class WikiContentGeneratorTests
         path.Should().StartWith("/Release-Notes/");
         path.Should().Contain("2026");
         path.Should().Contain("TestRepo");
+    }
+
+    [Fact]
+    public void GeneratePagePath_WithFeatureBranch_ShouldGenerateFeaturePath()
+    {
+        // Arrange - feature branches now generate feature-based paths
+        var pullRequest = CreateTestPullRequest() with 
+        { 
+            SourceBranch = "refs/heads/feature/myfeature" 
+        };
+
+        // Act
+        var path = _generator.GeneratePagePath(pullRequest);
+
+        // Assert
+        path.Should().Be("/Release-Notes/features/myfeature");
     }
 
     [Fact]
@@ -68,7 +87,11 @@ public class WikiContentGeneratorTests
         optionsMock.Setup(x => x.Value).Returns(settings);
         var generator = new WikiContentGenerator(optionsMock.Object, _loggerMock.Object);
 
-        var pullRequest = CreateTestPullRequest();
+        // Use non-feature branch to test date-based patterns
+        var pullRequest = CreateTestPullRequest() with 
+        { 
+            SourceBranch = "refs/heads/bugfix/test" 
+        };
 
         // Act
         var path = generator.GeneratePagePath(pullRequest);

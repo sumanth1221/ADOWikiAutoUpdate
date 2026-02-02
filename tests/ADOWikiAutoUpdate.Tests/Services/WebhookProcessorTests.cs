@@ -1,4 +1,5 @@
 using ADOWikiAutoUpdate.Core.Configuration;
+using ADOWikiAutoUpdate.Core.Interfaces;
 using ADOWikiAutoUpdate.Core.Models.Webhooks;
 using ADOWikiAutoUpdate.Core.Services;
 using FluentAssertions;
@@ -145,18 +146,35 @@ public class WebhookProcessorShouldProcessTests
     }
 
     [Fact]
-    public void ShouldProcess_WithNonCompletedPR_ShouldReturnFalse()
+    public void ShouldProcess_WithNonCompletedPR_AndNonMergedEvent_ShouldReturnFalse()
     {
         // Arrange
         var processor = CreateWebhookProcessor();
         var payload = CreateValidPayload();
         payload.Resource!.Status = "active";
+        payload.EventType = "git.pullrequest.updated"; // Not a merged event
 
         // Act
         var result = processor.ShouldProcess(payload);
 
         // Assert
         result.Should().BeFalse();
+    }
+
+    [Fact]
+    public void ShouldProcess_WithMergedEvent_ShouldReturnTrue()
+    {
+        // Arrange - even if status is not "completed", merged event type should pass
+        var processor = CreateWebhookProcessor();
+        var payload = CreateValidPayload();
+        payload.Resource!.Status = "active";
+        payload.EventType = "git.pullrequest.merged";
+
+        // Act
+        var result = processor.ShouldProcess(payload);
+
+        // Assert
+        result.Should().BeTrue();
     }
 
     [Fact]
@@ -294,10 +312,14 @@ public class WebhookProcessorShouldProcessTests
         var webhookOptionsMock = new Mock<IOptions<WebhookSettings>>();
         webhookOptionsMock.Setup(x => x.Value).Returns(webhookSettings);
 
+        var aiContentServiceMock = new Mock<IAIContentService>();
+        aiContentServiceMock.Setup(x => x.IsEnabled).Returns(false);
+
         return new WebhookProcessor(
             wikiServiceMock.Object,
             prServiceMock.Object,
             contentGeneratorMock.Object,
+            aiContentServiceMock.Object,
             wikiOptionsMock.Object,
             webhookOptionsMock.Object,
             loggerMock.Object);

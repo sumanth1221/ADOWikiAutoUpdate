@@ -224,6 +224,126 @@ public sealed class AzureDevOpsPullRequestService : IPullRequestService
         }).ToList();
     }
 
+    /// <inheritdoc />
+    public async Task<PullRequestChanges> GetPullRequestChangesAsync(
+        string project,
+        string repositoryId,
+        int pullRequestId,
+        CancellationToken cancellationToken = default)
+    {
+        _logger.LogDebug("Getting changes for PR #{PullRequestId}", pullRequestId);
+
+        var commits = await GetPullRequestCommitsAsync(project, repositoryId, pullRequestId, cancellationToken);
+        var fileChanges = await GetPullRequestIterationChangesAsync(project, repositoryId, pullRequestId, cancellationToken);
+
+        return new PullRequestChanges
+        {
+            Commits = commits,
+            FileChanges = fileChanges
+        };
+    }
+
+    private async Task<IReadOnlyList<CommitInfo>> GetPullRequestCommitsAsync(
+        string project,
+        string repositoryId,
+        int pullRequestId,
+        CancellationToken cancellationToken)
+    {
+        var url = $"{project}/_apis/git/repositories/{repositoryId}/pullRequests/{pullRequestId}/commits?api-version={ApiVersion}";
+
+        try
+        {
+            var response = await _httpClient.GetAsync(url, cancellationToken);
+            if (!response.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Failed to get PR commits. Status: {StatusCode}", response.StatusCode);
+                return [];
+            }
+
+            var content = await response.Content.ReadAsStringAsync(cancellationToken);
+            var commitsResponse = JsonSerializer.Deserialize<CommitsResponse>(content, JsonOptions);
+
+            return commitsResponse?.Value?.Select(c => new CommitInfo
+            {
+                CommitId = c.CommitId ?? "",
+                Message = c.Comment ?? "",
+                Author = c.Author?.Name ?? "Unknown",
+                CommitDate = c.Author?.Date ?? DateTimeOffset.MinValue
+            }).ToList() ?? [];
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting PR commits");
+            return [];
+        }
+    }
+
+    private async Task<IReadOnlyList<FileChange>> GetPullRequestIterationChangesAsync(
+        string project,
+        string repositoryId,
+        int pullRequestId,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            // First get iterations
+            var iterationsUrl = $"{project}/_apis/git/repositories/{repositoryId}/pullRequests/{pullRequestId}/iterations?api-version={ApiVersion}";
+            var iterationsResponse = await _httpClient.GetAsync(iterationsUrl, cancellationToken);
+            
+            if (!iterationsResponse.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Failed to get PR iterations. Status: {StatusCode}", iterationsResponse.StatusCode);
+                return [];
+            }
+
+            var iterationsContent = await iterationsResponse.Content.ReadAsStringAsync(cancellationToken);
+            var iterations = JsonSerializer.Deserialize<IterationsResponse>(iterationsContent, JsonOptions);
+
+            if (iterations?.Value == null || iterations.Value.Count == 0)
+                return [];
+
+            // Get changes from the latest iteration
+            var latestIteration = iterations.Value.Last();
+            var changesUrl = $"{project}/_apis/git/repositories/{repositoryId}/pullRequests/{pullRequestId}/iterations/{latestIteration.Id}/changes?api-version={ApiVersion}";
+            
+            var changesResponse = await _httpClient.GetAsync(changesUrl, cancellationToken);
+            if (!changesResponse.IsSuccessStatusCode)
+            {
+                _logger.LogWarning("Failed to get iteration changes. Status: {StatusCode}", changesResponse.StatusCode);
+                return [];
+            }
+
+            var changesContent = await changesResponse.Content.ReadAsStringAsync(cancellationToken);
+            var changes = JsonSerializer.Deserialize<IterationChangesResponse>(changesContent, JsonOptions);
+
+            return changes?.ChangeEntries?.Select(c => new FileChange
+            {
+                Path = c.Item?.Path ?? "Unknown",
+                ChangeType = MapChangeType(c.ChangeType),
+                LinesAdded = 0, // API doesn't provide line counts directly
+                LinesDeleted = 0
+            }).ToList() ?? [];
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error getting PR iteration changes");
+            return [];
+        }
+    }
+
+    private static FileChangeType MapChangeType(int changeType)
+    {
+        // Azure DevOps change types: 1=Add, 2=Edit, 16=Delete, 8=Rename
+        return changeType switch
+        {
+            1 => FileChangeType.Add,
+            2 => FileChangeType.Edit,
+            16 => FileChangeType.Delete,
+            8 => FileChangeType.Rename,
+            _ => FileChangeType.Edit
+        };
+    }
+
     #region API Response Models
 
     private sealed class PullRequestApiResponse
@@ -353,6 +473,66 @@ public sealed class AzureDevOpsPullRequestService : IPullRequestService
 
         [JsonPropertyName("fields")]
         public Dictionary<string, JsonElement>? Fields { get; set; }
+    }
+
+    private sealed class CommitsResponse
+    {
+        [JsonPropertyName("value")]
+        public List<CommitApiDetailResponse>? Value { get; set; }
+    }
+
+    private sealed class CommitApiDetailResponse
+    {
+        [JsonPropertyName("commitId")]
+        public string? CommitId { get; set; }
+
+        [JsonPropertyName("comment")]
+        public string? Comment { get; set; }
+
+        [JsonPropertyName("author")]
+        public CommitAuthorResponse? Author { get; set; }
+    }
+
+    private sealed class CommitAuthorResponse
+    {
+        [JsonPropertyName("name")]
+        public string? Name { get; set; }
+
+        [JsonPropertyName("date")]
+        public DateTimeOffset Date { get; set; }
+    }
+
+    private sealed class IterationsResponse
+    {
+        [JsonPropertyName("value")]
+        public List<IterationApiResponse>? Value { get; set; }
+    }
+
+    private sealed class IterationApiResponse
+    {
+        [JsonPropertyName("id")]
+        public int Id { get; set; }
+    }
+
+    private sealed class IterationChangesResponse
+    {
+        [JsonPropertyName("changeEntries")]
+        public List<ChangeEntryResponse>? ChangeEntries { get; set; }
+    }
+
+    private sealed class ChangeEntryResponse
+    {
+        [JsonPropertyName("changeType")]
+        public int ChangeType { get; set; }
+
+        [JsonPropertyName("item")]
+        public ChangeItemResponse? Item { get; set; }
+    }
+
+    private sealed class ChangeItemResponse
+    {
+        [JsonPropertyName("path")]
+        public string? Path { get; set; }
     }
 
     #endregion
