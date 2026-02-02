@@ -331,15 +331,20 @@ public sealed class AzureDevOpsPullRequestService : IPullRequestService
         }
     }
 
-    private static FileChangeType MapChangeType(int changeType)
+    private static FileChangeType MapChangeType(string? changeType)
     {
-        // Azure DevOps change types: 1=Add, 2=Edit, 16=Delete, 8=Rename
-        return changeType switch
+        // Azure DevOps change types as strings
+        return changeType?.ToLowerInvariant() switch
         {
-            1 => FileChangeType.Add,
-            2 => FileChangeType.Edit,
-            16 => FileChangeType.Delete,
-            8 => FileChangeType.Rename,
+            "add" => FileChangeType.Add,
+            "edit" => FileChangeType.Edit,
+            "delete" => FileChangeType.Delete,
+            "rename" => FileChangeType.Rename,
+            // Also handle numeric string formats (legacy)
+            "1" => FileChangeType.Add,
+            "2" => FileChangeType.Edit,
+            "16" => FileChangeType.Delete,
+            "8" => FileChangeType.Rename,
             _ => FileChangeType.Edit
         };
     }
@@ -523,7 +528,7 @@ public sealed class AzureDevOpsPullRequestService : IPullRequestService
     private sealed class ChangeEntryResponse
     {
         [JsonPropertyName("changeType")]
-        public int ChangeType { get; set; }
+        public string? ChangeType { get; set; }
 
         [JsonPropertyName("item")]
         public ChangeItemResponse? Item { get; set; }
