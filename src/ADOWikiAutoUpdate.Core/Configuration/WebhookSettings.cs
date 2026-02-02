@@ -60,4 +60,10 @@ public sealed class WebhookSettings
     /// Labels that will prevent wiki update.
     /// </summary>
     public List<string> ExcludedLabels { get; set; } = ["no-wiki", "skip-release-notes"];
+
+    /// <summary>
+    /// When true, skips writing to wiki (dry-run mode).
+    /// Useful for testing webhook processing without updating the wiki.
+    /// </summary>
+    public bool SkipWikiWrite { get; set; } = false;
 }
