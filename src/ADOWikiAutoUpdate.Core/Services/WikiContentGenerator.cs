@@ -40,13 +40,14 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
     /// <inheritdoc />
     public string GeneratePagePath(PullRequest pullRequest)
     {
-        // Extract feature path from source branch (e.g., feature/tool1/add-logging -> tool1/add-logging)
+        // Extract feature path from source branch
+        // Supports: feature/Tool1/Feature1, feature/Tool1/Feature1/SubFeature, feature/Tool1/Feature2
         var featurePath = ExtractFeaturePath(pullRequest.SourceBranch);
         
         if (!string.IsNullOrEmpty(featurePath))
         {
-            // Use feature-based path: /Release-Notes/features/{tool}/{functionality}
-            var fullPath = $"{_settings.BasePath.TrimEnd('/')}/features/{featurePath}";
+            // Use feature-based path: /Release-Notes/Tools/{Tool}/{Feature}/...
+            var fullPath = $"{_settings.BasePath.TrimEnd('/')}/Tools/{featurePath}";
             _logger.LogDebug("Generated wiki path from feature branch: {WikiPath}", fullPath);
             return fullPath;
         }
@@ -71,8 +72,10 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
 
     /// <summary>
     /// Extracts the feature path from a source branch name.
-    /// E.g., "refs/heads/feature/tool1/add-logging" -> "tool1/add-logging"
-    /// E.g., "feature/tool1/add-logging" -> "tool1/add-logging"
+    /// Supports nested structures:
+    /// - "feature/Tool1/Feature1" -> "Tool1/Feature1"
+    /// - "feature/Tool1/Feature1/SubFeature" -> "Tool1/Feature1/SubFeature"
+    /// - "refs/heads/feature/Tool1/Feature2" -> "Tool1/Feature2"
     /// </summary>
     private static string? ExtractFeaturePath(string? sourceBranch)
     {
@@ -92,7 +95,7 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
             // Extract everything after "feature/"
             var featurePart = branch["feature/".Length..];
             
-            // Sanitize each path segment
+            // Sanitize each path segment while preserving hierarchy
             var segments = featurePart.Split('/');
             var sanitizedSegments = segments.Select(s => SanitizeForPath(s)).ToArray();
             

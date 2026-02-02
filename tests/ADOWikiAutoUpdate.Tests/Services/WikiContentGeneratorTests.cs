@@ -64,14 +64,30 @@ public class WikiContentGeneratorTests
         // Arrange - feature branches now generate feature-based paths
         var pullRequest = CreateTestPullRequest() with 
         { 
-            SourceBranch = "refs/heads/feature/myfeature" 
+            SourceBranch = "refs/heads/feature/Tool1/myfeature" 
         };
 
         // Act
         var path = _generator.GeneratePagePath(pullRequest);
 
         // Assert
-        path.Should().Be("/Release-Notes/features/myfeature");
+        path.Should().Be("/Release-Notes/Tools/Tool1/myfeature");
+    }
+
+    [Fact]
+    public void GeneratePagePath_WithNestedFeatureBranch_ShouldGenerateNestedPath()
+    {
+        // Arrange - nested feature branches should preserve hierarchy
+        var pullRequest = CreateTestPullRequest() with 
+        { 
+            SourceBranch = "refs/heads/feature/Tool1/Feature1/SubFeature" 
+        };
+
+        // Act
+        var path = _generator.GeneratePagePath(pullRequest);
+
+        // Assert
+        path.Should().Be("/Release-Notes/Tools/Tool1/Feature1/SubFeature");
     }
 
     [Fact]
