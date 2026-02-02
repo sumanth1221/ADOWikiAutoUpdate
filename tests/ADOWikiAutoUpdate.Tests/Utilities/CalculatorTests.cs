@@ -298,4 +298,129 @@ public class CalculatorTests
     }
 
     #endregion
+
+    #region Divide Tests
+
+    [Fact]
+    public void Divide_TwoPositiveNumbers_ReturnsCorrectQuotient()
+    {
+        // Arrange
+        double a = 20;
+        double b = 4;
+
+        // Act
+        var result = Calculator.Divide(a, b);
+
+        // Assert
+        Assert.Equal(5, result);
+    }
+
+    [Fact]
+    public void Divide_TwoNegativeNumbers_ReturnsPositiveQuotient()
+    {
+        // Arrange
+        double a = -20;
+        double b = -4;
+
+        // Act
+        var result = Calculator.Divide(a, b);
+
+        // Assert
+        Assert.Equal(5, result);
+    }
+
+    [Fact]
+    public void Divide_PositiveByNegative_ReturnsNegativeQuotient()
+    {
+        // Arrange
+        double a = 20;
+        double b = -4;
+
+        // Act
+        var result = Calculator.Divide(a, b);
+
+        // Assert
+        Assert.Equal(-5, result);
+    }
+
+    [Fact]
+    public void Divide_ByZero_ThrowsDivideByZeroException()
+    {
+        // Arrange & Act & Assert
+        Assert.Throws<DivideByZeroException>(() => Calculator.Divide(10, 0));
+    }
+
+    [Fact]
+    public void Divide_ZeroByNumber_ReturnsZero()
+    {
+        // Arrange & Act
+        var result = Calculator.Divide(0, 5);
+
+        // Assert
+        Assert.Equal(0, result);
+    }
+
+    [Fact]
+    public void Divide_ByOne_ReturnsDividend()
+    {
+        // Arrange & Act
+        var result = Calculator.Divide(42, 1);
+
+        // Assert
+        Assert.Equal(42, result);
+    }
+
+    [Fact]
+    public void Divide_MultipleNumbers_ReturnsCorrectQuotient()
+    {
+        // Arrange & Act
+        var result = Calculator.Divide(100, 2, 5);
+
+        // Assert
+        Assert.Equal(10, result);
+    }
+
+    [Fact]
+    public void Divide_MultipleNumbers_WithZeroInMiddle_ThrowsDivideByZeroException()
+    {
+        // Arrange & Act & Assert
+        Assert.Throws<DivideByZeroException>(() => Calculator.Divide(100, 0, 5));
+    }
+
+    [Fact]
+    public void Divide_SingleNumber_ThrowsArgumentException()
+    {
+        // Arrange & Act & Assert
+        Assert.Throws<ArgumentException>(() => Calculator.Divide(5));
+    }
+
+    [Fact]
+    public void Divide_DecimalNumbers_ReturnsCorrectQuotient()
+    {
+        // Arrange
+        double a = 7.5;
+        double b = 2.5;
+
+        // Act
+        var result = Calculator.Divide(a, b);
+
+        // Assert
+        Assert.Equal(3.0, result);
+    }
+
+    [Fact]
+    public void Divide_ResultWithDecimal_ReturnsCorrectQuotient()
+    {
+        // Arrange
+        double a = 10;
+        double b = 4;
+
+        // Act
+        var result = Calculator.Divide(a, b);
+
+        // Assert
+        Assert.Equal(2.5, result);
+    }
+
+    #endregion
 }

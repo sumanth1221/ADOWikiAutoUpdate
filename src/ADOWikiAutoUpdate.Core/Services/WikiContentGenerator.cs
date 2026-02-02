@@ -157,6 +157,13 @@ public sealed partial class WikiContentGenerator : IWikiContentGenerator
     /// </summary>
     private static string? ExtractPrTitleFromContent(string content)
     {
+        // Look for AI-generated format: ## emoji PR #123: Title
+        var aiMatch = Regex.Match(content, @"## .+ PR #(\d+):");
+        if (aiMatch.Success)
+        {
+            return $"PR #{aiMatch.Groups[1].Value}:";
+        }
+
         // Look for pattern: ### [Title](url) or | **PR** | [#123]
         var titleMatch = Regex.Match(content, @"### \[(.+?)\]\(");
         if (titleMatch.Success)

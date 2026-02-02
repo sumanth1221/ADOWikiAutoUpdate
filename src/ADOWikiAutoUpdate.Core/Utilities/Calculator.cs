@@ -2,7 +2,7 @@ namespace ADOWikiAutoUpdate.Core.Utilities;
 
 /// <summary>
 /// A simple calculator utility class that provides basic arithmetic operations.
-/// This calculator supports addition, subtraction, and multiplication of numbers.
+/// This calculator supports addition, subtraction, multiplication, and division of numbers.
 /// </summary>
 public static class Calculator
 {
@@ -125,5 +125,57 @@ public static class Calculator
             product *= number;
         }
         return product;
+    }
+
+    /// <summary>
+    /// Divides the first number by the second.
+    /// </summary>
+    /// <param name="dividend">The number to be divided.</param>
+    /// <param name="divisor">The number to divide by.</param>
+    /// <returns>The quotient of dividend divided by divisor.</returns>
+    /// <exception cref="DivideByZeroException">Thrown when divisor is zero.</exception>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Divide(20, 4); // Returns 5
+    /// </code>
+    /// </example>
+    public static double Divide(double dividend, double divisor)
+    {
+        if (divisor == 0)
+        {
+            throw new DivideByZeroException("Cannot divide by zero.");
+        }
+        return dividend / divisor;
+    }
+
+    /// <summary>
+    /// Divides multiple numbers sequentially (first divided by second, result divided by third, etc.).
+    /// </summary>
+    /// <param name="numbers">An array of numbers where the first is the dividend and the rest are divisors.</param>
+    /// <returns>The result after sequential division.</returns>
+    /// <exception cref="ArgumentException">Thrown when the numbers array has fewer than 2 elements.</exception>
+    /// <exception cref="DivideByZeroException">Thrown when any divisor is zero.</exception>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Divide(100, 2, 5); // Returns 10 (100 / 2 / 5)
+    /// </code>
+    /// </example>
+    public static double Divide(params double[] numbers)
+    {
+        if (numbers == null || numbers.Length < 2)
+        {
+            throw new ArgumentException("At least two numbers must be provided.", nameof(numbers));
+        }
+
+        double result = numbers[0];
+        for (int i = 1; i < numbers.Length; i++)
+        {
+            if (numbers[i] == 0)
+            {
+                throw new DivideByZeroException("Cannot divide by zero.");
+            }
+            result /= numbers[i];
+        }
+        return result;
     }
 }
