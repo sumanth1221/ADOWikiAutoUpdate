@@ -15,6 +15,7 @@ public sealed class WebhookProcessor : IWebhookProcessor
     private readonly IWikiService _wikiService;
     private readonly IPullRequestService _pullRequestService;
     private readonly IWikiContentGenerator _contentGenerator;
+    private readonly IAIContentService _aiContentService;
     private readonly WikiSettings _wikiSettings;
     private readonly WebhookSettings _webhookSettings;
     private readonly ILogger<WebhookProcessor> _logger;
@@ -23,6 +24,7 @@ public sealed class WebhookProcessor : IWebhookProcessor
         IWikiService wikiService,
         IPullRequestService pullRequestService,
         IWikiContentGenerator contentGenerator,
+        IAIContentService aiContentService,
         IOptions<WikiSettings> wikiSettings,
         IOptions<WebhookSettings> webhookSettings,
         ILogger<WebhookProcessor> logger)
@@ -30,6 +32,7 @@ public sealed class WebhookProcessor : IWebhookProcessor
         _wikiService = wikiService;
         _pullRequestService = pullRequestService;
         _contentGenerator = contentGenerator;
+        _aiContentService = aiContentService;
         _wikiSettings = wikiSettings.Value;
         _webhookSettings = webhookSettings.Value;
         _logger = logger;
@@ -51,6 +54,7 @@ public sealed class WebhookProcessor : IWebhookProcessor
         var pullRequestId = resource.PullRequestId;
         var projectName = resource.Repository?.Project?.Name ?? _wikiSettings.WikiProject;
         var repositoryName = resource.Repository?.Name ?? "Unknown";
+        var repositoryId = resource.Repository?.Id ?? "";
 
         _logger.LogInformation(
             "Processing PR completed webhook for PR #{PullRequestId} in {Repository}",
@@ -64,8 +68,46 @@ public sealed class WebhookProcessor : IWebhookProcessor
                 payload,
                 cancellationToken);
 
-            // Generate content
-            var content = _contentGenerator.GenerateContent(pullRequest);
+            // Get code changes for AI analysis
+            PullRequestChanges? codeChanges = null;
+            AIGeneratedContent? aiContent = null;
+            
+            if (_aiContentService.IsEnabled)
+            {
+                _logger.LogInformation("AI content generation is enabled, fetching code changes");
+                
+                try
+                {
+                    codeChanges = await _pullRequestService.GetPullRequestChangesAsync(
+                        projectName,
+                        repositoryId,
+                        pullRequestId,
+                        cancellationToken);
+                    
+                    _logger.LogDebug(
+                        "Retrieved {CommitCount} commits and {FileCount} file changes",
+                        codeChanges.Commits.Count,
+                        codeChanges.FileChanges.Count);
+                    
+                    // Generate AI content
+                    aiContent = await _aiContentService.GenerateContentAsync(
+                        pullRequest,
+                        codeChanges,
+                        cancellationToken);
+                    
+                    if (aiContent != null)
+                    {
+                        _logger.LogInformation("Successfully generated AI content for PR #{PullRequestId}", pullRequestId);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning(ex, "Failed to get AI content, falling back to basic template");
+                }
+            }
+
+            // Generate content (with AI enhancement if available)
+            var content = GenerateContentWithAI(pullRequest, aiContent, codeChanges);
             var pagePath = _contentGenerator.GeneratePagePath(pullRequest);
 
             _logger.LogDebug("Generated wiki content for path: {WikiPath}", pagePath);
@@ -117,6 +159,103 @@ public sealed class WebhookProcessor : IWebhookProcessor
         }
     }
 
+    private string GenerateContentWithAI(PullRequest pullRequest, AIGeneratedContent? aiContent, PullRequestChanges? codeChanges)
+    {
+        if (aiContent == null)
+        {
+            // Fall back to basic content generator
+            return _contentGenerator.GenerateContent(pullRequest);
+        }
+
+        var sb = new System.Text.StringBuilder();
+        
+        // Header with change type badge
+        var badge = GetChangeTypeBadge(aiContent.ChangeType);
+        sb.AppendLine($"## {badge} PR #{pullRequest.Id}: {pullRequest.Title}");
+        sb.AppendLine();
+        
+        // AI-generated summary
+        sb.AppendLine($"**Summary:** {aiContent.Summary}");
+        sb.AppendLine();
+        
+        // Description
+        sb.AppendLine("### Description");
+        sb.AppendLine(aiContent.Description);
+        sb.AppendLine();
+        
+        // Key changes
+        if (aiContent.KeyChanges.Count > 0)
+        {
+            sb.AppendLine("### Key Changes");
+            foreach (var change in aiContent.KeyChanges)
+            {
+                sb.AppendLine($"- {change}");
+            }
+            sb.AppendLine();
+        }
+        
+        // Breaking changes warning
+        if (aiContent.HasBreakingChanges)
+        {
+            sb.AppendLine("> ⚠️ **Breaking Changes**");
+            if (!string.IsNullOrEmpty(aiContent.BreakingChangesDescription))
+            {
+                sb.AppendLine($"> {aiContent.BreakingChangesDescription}");
+            }
+            sb.AppendLine();
+        }
+        
+        // Technical notes
+        if (!string.IsNullOrEmpty(aiContent.TechnicalNotes))
+        {
+            sb.AppendLine("### Technical Notes");
+            sb.AppendLine(aiContent.TechnicalNotes);
+            sb.AppendLine();
+        }
+        
+        // Code changes summary
+        if (codeChanges != null && codeChanges.TotalFilesChanged > 0)
+        {
+            sb.AppendLine("### Changes");
+            sb.AppendLine($"- **Files Changed:** {codeChanges.TotalFilesChanged}");
+            sb.AppendLine($"- **Lines:** +{codeChanges.TotalLinesAdded} / -{codeChanges.TotalLinesDeleted}");
+            sb.AppendLine();
+        }
+        
+        // Metadata
+        sb.AppendLine("---");
+        sb.AppendLine($"**Author:** {pullRequest.Author}");
+        sb.AppendLine($"**Completed:** {pullRequest.CompletedDate?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"}");
+        sb.AppendLine($"**Branch:** `{ExtractBranchName(pullRequest.SourceBranch)}` → `{ExtractBranchName(pullRequest.TargetBranch)}`");
+        
+        return sb.ToString();
+    }
+
+    private static string GetChangeTypeBadge(string changeType)
+    {
+        return changeType.ToLowerInvariant() switch
+        {
+            "feature" => "✨",
+            "bugfix" => "🐛",
+            "refactoring" => "♻️",
+            "documentation" => "📝",
+            "performance" => "⚡",
+            "security" => "🔒",
+            "dependency" => "📦",
+            _ => "🔄"
+        };
+    }
+
+    private static string ExtractBranchName(string? branchRef)
+    {
+        if (string.IsNullOrEmpty(branchRef))
+            return "unknown";
+        
+        return branchRef.StartsWith("refs/heads/", StringComparison.OrdinalIgnoreCase)
+            ? branchRef["refs/heads/".Length..]
+            : branchRef;
+    }
+
     /// <inheritdoc />
     public bool ShouldProcess(PullRequestCompletedPayload payload)
     {
@@ -128,12 +267,23 @@ public sealed class WebhookProcessor : IWebhookProcessor
             return false;
         }
 
-        // Check if PR is completed
-        if (_webhookSettings.OnlyCompletedPullRequests &&
-            !string.Equals(resource.Status, "completed", StringComparison.OrdinalIgnoreCase))
+        _logger.LogDebug(
+            "Processing check - EventType: {EventType}, Status: {Status}, TargetBranch: {Branch}",
+            payload.EventType,
+            resource.Status,
+            resource.TargetRefName);
+
+        // Check if PR is completed - accept both "completed" status and "merged" event type
+        if (_webhookSettings.OnlyCompletedPullRequests)
         {
-            _logger.LogDebug("Skipping: PR status is {Status}, not completed", resource.Status);
-            return false;
+            var isCompleted = string.Equals(resource.Status, "completed", StringComparison.OrdinalIgnoreCase);
+            var isMergedEvent = string.Equals(payload.EventType, "git.pullrequest.merged", StringComparison.OrdinalIgnoreCase);
+            
+            if (!isCompleted && !isMergedEvent)
+            {
+                _logger.LogDebug("Skipping: PR status is {Status} and event is {EventType}", resource.Status, payload.EventType);
+                return false;
+            }
         }
 
         // Check target branch
