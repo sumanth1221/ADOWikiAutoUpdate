@@ -97,6 +97,40 @@ public class CalculatorTests
 
     #endregion
 
+    #region Increment Tests
+
+    [Fact]
+    public void Increment_PositiveNumber_ReturnsValuePlusOne()
+    {
+        // Arrange & Act
+        var result = Calculator.Increment(5);
+
+        // Assert
+        Assert.Equal(6, result);
+    }
+
+    [Fact]
+    public void Increment_NegativeNumber_ReturnsValuePlusOne()
+    {
+        // Arrange & Act
+        var result = Calculator.Increment(-3);
+
+        // Assert
+        Assert.Equal(-2, result);
+    }
+
+    [Fact]
+    public void Increment_Zero_ReturnsOne()
+    {
+        // Arrange & Act
+        var result = Calculator.Increment(0);
+
+        // Assert
+        Assert.Equal(1, result);
+    }
+
+    #endregion
+
     #region Subtract Tests
 
     [Fact]
