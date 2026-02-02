@@ -119,12 +119,19 @@ public sealed class WebhookProcessor : IWebhookProcessor
                 pagePath,
                 cancellationToken);
 
+            _logger.LogInformation(
+                "Existing page found: {Found}, Content length: {Length}",
+                existingPage != null,
+                existingPage?.Content?.Length ?? 0);
+
             // Merge content
             var mergedContent = _contentGenerator.MergeContent(
                 existingPage?.Content,
                 content,
                 GetSectionHeader(pullRequest),
                 _wikiSettings.NewestFirst);
+
+            _logger.LogInformation("Merged content length: {Length}", mergedContent.Length);
 
             // Check if wiki write is disabled (dry-run mode)
             if (_webhookSettings.SkipWikiWrite)
