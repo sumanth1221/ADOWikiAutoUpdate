@@ -2,12 +2,6 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Attach to .NET Functions",
-            "type": "coreclr",
-            "request": "attach",
-            "processId": "${command:azureFunctions.pickProcess}"
-        },
-        {
             "name": "Debug Function",
             "type": "coreclr",
             "request": "launch",
@@ -17,6 +11,12 @@
             "cwd": "${workspaceFolder}/src/ADOWikiAutoUpdate.Functions",
             "console": "internalConsole",
             "stopAtEntry": false
+        },
+        {
+            "name": "Attach to .NET Functions",
+            "type": "coreclr",
+            "request": "attach",
+            "processId": "${command:azureFunctions.pickProcess}"
         }
     ]
 }
