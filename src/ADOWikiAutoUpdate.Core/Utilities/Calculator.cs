@@ -128,6 +128,21 @@ public static class Calculator
     }
 
     /// <summary>
+    /// Squares a number (multiplies it by itself).
+    /// </summary>
+    /// <param name="value">The number to square.</param>
+    /// <returns>The square of the value.</returns>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Square(5); // Returns 25
+    /// </code>
+    /// </example>
+    public static double Square(double value)
+    {
+        return value * value;
+    }
+
+    /// <summary>
     /// Negates a number (returns its additive inverse).
     /// </summary>
     /// <param name="value">The number to negate.</param>

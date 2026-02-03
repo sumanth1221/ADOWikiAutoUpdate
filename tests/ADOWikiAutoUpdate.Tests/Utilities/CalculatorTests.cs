@@ -275,6 +275,40 @@ public class CalculatorTests
 
     #endregion
 
+    #region Square Tests
+
+    [Fact]
+    public void Square_PositiveNumber_ReturnsCorrectSquare()
+    {
+        // Arrange & Act
+        var result = Calculator.Square(5);
+
+        // Assert
+        Assert.Equal(25, result);
+    }
+
+    [Fact]
+    public void Square_NegativeNumber_ReturnsPositiveSquare()
+    {
+        // Arrange & Act
+        var result = Calculator.Square(-4);
+
+        // Assert
+        Assert.Equal(16, result);
+    }
+
+    [Fact]
+    public void Square_Zero_ReturnsZero()
+    {
+        // Arrange & Act
+        var result = Calculator.Square(0);
+
+        // Assert
+        Assert.Equal(0, result);
+    }
+
+    #endregion
+
     #region Negate Tests
 
     [Fact]
