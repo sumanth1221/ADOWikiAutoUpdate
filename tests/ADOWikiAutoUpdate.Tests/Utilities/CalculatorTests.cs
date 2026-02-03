@@ -186,6 +186,129 @@ public class CalculatorTests
 
     #endregion
 
+    #region Multiply Tests
+
+    [Fact]
+    public void Multiply_TwoPositiveNumbers_ReturnsCorrectProduct()
+    {
+        // Arrange
+        double a = 5;
+        double b = 3;
+
+        // Act
+        var result = Calculator.Multiply(a, b);
+
+        // Assert
+        Assert.Equal(15, result);
+    }
+
+    [Fact]
+    public void Multiply_TwoNegativeNumbers_ReturnsPositiveProduct()
+    {
+        // Arrange
+        double a = -5;
+        double b = -3;
+
+        // Act
+        var result = Calculator.Multiply(a, b);
+
+        // Assert
+        Assert.Equal(15, result);
+    }
+
+    [Fact]
+    public void Multiply_PositiveAndNegativeNumber_ReturnsNegativeProduct()
+    {
+        // Arrange
+        double a = 5;
+        double b = -3;
+
+        // Act
+        var result = Calculator.Multiply(a, b);
+
+        // Assert
+        Assert.Equal(-15, result);
+    }
+
+    [Fact]
+    public void Multiply_WithZero_ReturnsZero()
+    {
+        // Arrange & Act
+        var result1 = Calculator.Multiply(5, 0);
+        var result2 = Calculator.Multiply(0, 7);
+
+        // Assert
+        Assert.Equal(0, result1);
+        Assert.Equal(0, result2);
+    }
+
+    [Fact]
+    public void Multiply_MultipleNumbers_ReturnsCorrectProduct()
+    {
+        // Arrange & Act
+        var result = Calculator.Multiply(2, 3, 4);
+
+        // Assert
+        Assert.Equal(24, result);
+    }
+
+    [Fact]
+    public void Multiply_EmptyArray_ThrowsArgumentException()
+    {
+        // Arrange & Act & Assert
+        Assert.Throws<ArgumentException>(() => Calculator.Multiply(Array.Empty<double>()));
+    }
+
+    [Fact]
+    public void Multiply_DecimalNumbers_ReturnsCorrectProduct()
+    {
+        // Arrange
+        double a = 2.5;
+        double b = 4.0;
+
+        // Act
+        var result = Calculator.Multiply(a, b);
+
+        // Assert
+        Assert.Equal(10.0, result);
+    }
+
+    #endregion
+
+    #region Square Tests
+
+    [Fact]
+    public void Square_PositiveNumber_ReturnsCorrectSquare()
+    {
+        // Arrange & Act
+        var result = Calculator.Square(5);
+
+        // Assert
+        Assert.Equal(25, result);
+    }
+
+    [Fact]
+    public void Square_NegativeNumber_ReturnsPositiveSquare()
+    {
+        // Arrange & Act
+        var result = Calculator.Square(-4);
+
+        // Assert
+        Assert.Equal(16, result);
+    }
+
+    [Fact]
+    public void Square_Zero_ReturnsZero()
+    {
+        // Arrange & Act
+        var result = Calculator.Square(0);
+
+        // Assert
+        Assert.Equal(0, result);
+    }
+
+    #endregion
+
     #region Negate Tests
 
     [Fact]
