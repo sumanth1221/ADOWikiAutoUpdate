@@ -349,6 +349,18 @@ public sealed class WebhookProcessor : IWebhookProcessor
             return false;
         }
 
+        // Check PR title for skip patterns (e.g., "[skip-wiki]", "[no-wiki]")
+        var prTitle = resource.Title ?? "";
+        if (_webhookSettings.SkipTitlePatterns.Count > 0 &&
+            _webhookSettings.SkipTitlePatterns.Any(pattern => 
+                prTitle.Contains(pattern, StringComparison.OrdinalIgnoreCase)))
+        {
+            _logger.LogInformation(
+                "Skipping wiki update: PR #{PullRequestId} title contains skip pattern",
+                resource.PullRequestId);
+            return false;
+        }
+
         return true;
     }
 

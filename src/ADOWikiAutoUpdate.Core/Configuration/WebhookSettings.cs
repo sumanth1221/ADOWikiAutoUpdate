@@ -62,6 +62,12 @@ public sealed class WebhookSettings
     public List<string> ExcludedLabels { get; set; } = ["no-wiki", "skip-release-notes"];
 
     /// <summary>
+    /// Patterns in PR title that will skip wiki update.
+    /// Example: ["[skip-wiki]", "[no-wiki]", "[SkipWikiWrite]"]
+    /// </summary>
+    public List<string> SkipTitlePatterns { get; set; } = ["[skip-wiki]", "[no-wiki]"];
+
+    /// <summary>
     /// When true, skips writing to wiki (dry-run mode).
     /// Useful for testing webhook processing without updating the wiki.
     /// </summary>
