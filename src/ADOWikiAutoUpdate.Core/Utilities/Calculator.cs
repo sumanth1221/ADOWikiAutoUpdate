@@ -2,7 +2,7 @@ namespace ADOWikiAutoUpdate.Core.Utilities;
 
 /// <summary>
 /// A simple calculator utility class that provides basic arithmetic operations.
-/// This calculator supports addition and subtraction of numbers.
+/// This calculator supports addition, subtraction, and multiplication of numbers.
 /// </summary>
 public static class Calculator
 {
@@ -81,6 +81,48 @@ public static class Calculator
         for (int i = 1; i < numbers.Length; i++)
         {
             result -= numbers[i];
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// Multiplies two numbers together.
+    /// </summary>
+    /// <param name="a">The first number.</param>
+    /// <param name="b">The second number.</param>
+    /// <returns>The product of a and b.</returns>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Multiply(5, 3); // Returns 15
+    /// </code>
+    /// </example>
+    public static double Multiply(double a, double b)
+    {
+        return a * b;
+    }
+
+    /// <summary>
+    /// Multiplies multiple numbers together.
+    /// </summary>
+    /// <param name="numbers">An array of numbers to multiply.</param>
+    /// <returns>The product of all numbers.</returns>
+    /// <exception cref="ArgumentException">Thrown when the numbers array is empty.</exception>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Multiply(2, 3, 4); // Returns 24 (2 * 3 * 4)
+    /// </code>
+    /// </example>
+    public static double Multiply(params double[] numbers)
+    {
+        if (numbers == null || numbers.Length == 0)
+        {
+            throw new ArgumentException("At least one number must be provided.", nameof(numbers));
+        }
+
+        double result = 1;
+        foreach (var number in numbers)
+        {
+            result *= number;
         }
         return result;
     }
