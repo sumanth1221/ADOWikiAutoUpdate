@@ -1,0 +1,162 @@
+# Azure DevOps CI/CD Pipeline for ADO Wiki Auto Update Function App
+# Triggers on push to main branch and PR merges
+
+trigger:
+  branches:
+    include:
+      - main
+      - master
+  paths:
+    exclude:
+      - README.md
+      - docs/*
+      - '*.md'
+
+pr:
+  branches:
+    include:
+      - main
+      - master
+
+variables:
+  buildConfiguration: 'Release'
+  dotnetVersion: '8.x'
+  azureSubscription: 'AzureServiceConnection'  # Service connection name
+  functionAppName: 'func-adowiki-prod'         # Your function app name
+  resourceGroupName: 'rg-adowiki-prod'         # Your resource group
+  workingDirectory: '$(System.DefaultWorkingDirectory)/src/ADOWikiAutoUpdate.Functions'
+
+stages:
+  # ============================================================================
+  # BUILD STAGE
+  # ============================================================================
+  - stage: Build
+    displayName: 'Build & Test'
+    jobs:
+      - job: BuildJob
+        displayName: 'Build Function App'
+        pool:
+          vmImage: 'windows-latest'
+        
+        steps:
+          # Checkout code
+          - checkout: self
+            fetchDepth: 0
+
+          # Setup .NET SDK
+          - task: UseDotNet@2
+            displayName: 'Setup .NET $(dotnetVersion)'
+            inputs:
+              version: '$(dotnetVersion)'
+              includePreviewVersions: false
+
+          # Restore dependencies
+          - task: DotNetCoreCLI@2
+            displayName: 'Restore NuGet packages'
+            inputs:
+              command: 'restore'
+              projects: '**/*.csproj'
+
+          # Build solution
+          - task: DotNetCoreCLI@2
+            displayName: 'Build solution'
+            inputs:
+              command: 'build'
+              projects: '**/*.csproj'
+              arguments: '--configuration $(buildConfiguration) --no-restore'
+
+          # Run tests
+          - task: DotNetCoreCLI@2
+            displayName: 'Run unit tests'
+            inputs:
+              command: 'test'
+              projects: '**/ADOWikiAutoUpdate.Tests.csproj'
+              arguments: '--configuration $(buildConfiguration) --no-build --verbosity normal --collect:"XPlat Code Coverage"'
+            continueOnError: false
+
+          # Publish code coverage (optional)
+          - task: PublishCodeCoverageResults@2
+            displayName: 'Publish code coverage'
+            inputs:
+              summaryFileLocation: '$(Agent.TempDirectory)/**/coverage.cobertura.xml'
+            condition: succeededOrFailed()
+
+          # Publish Function App
+          - task: DotNetCoreCLI@2
+            displayName: 'Publish Function App'
+            inputs:
+              command: 'publish'
+              publishWebProjects: false
+              projects: '$(workingDirectory)/*.csproj'
+              arguments: '--configuration $(buildConfiguration) --output $(Build.ArtifactStagingDirectory)/functionapp'
+              zipAfterPublish: true
+
+          # Publish build artifact
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish artifact'
+            inputs:
+              PathtoPublish: '$(Build.ArtifactStagingDirectory)/functionapp'
+              ArtifactName: 'functionapp'
+              publishLocation: 'Container'
+
+  # ============================================================================
+  # DEPLOY STAGE (Production)
+  # ============================================================================
+  - stage: Deploy
+    displayName: 'Deploy to Azure'
+    dependsOn: Build
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: DeployFunction
+        displayName: 'Deploy Function App'
+        pool:
+          vmImage: 'windows-latest'
+        environment: 'production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                # Download artifact
+                - download: current
+                  artifact: functionapp
+                  displayName: 'Download artifact'
+
+                # Deploy to Azure Function App
+                - task: AzureFunctionApp@2
+                  displayName: 'Deploy to $(functionAppName)'
+                  inputs:
+                    connectedServiceNameARM: '$(azureSubscription)'
+                    appType: 'functionApp'
+                    appName: '$(functionAppName)'
+                    resourceGroupName: '$(resourceGroupName)'
+                    package: '$(Pipeline.Workspace)/functionapp/**/*.zip'
+                    deploymentMethod: 'auto'
+
+                # Health check after deployment
+                - task: PowerShell@2
+                  displayName: 'Health check'
+                  inputs:
+                    targetType: 'inline'
+                    script: |
+                      $maxRetries = 5
+                      $retryCount = 0
+                      $healthUrl = "https://$(functionAppName).azurewebsites.net/api/health"
+                      
+                      Write-Host "Checking health endpoint: $healthUrl"
+                      
+                      while ($retryCount -lt $maxRetries) {
+                        try {
+                          Start-Sleep -Seconds 10
+                          $response = Invoke-RestMethod -Uri $healthUrl -Method Get -TimeoutSec 30
+                          Write-Host "Health check passed!"
+                          Write-Host "Response: $($response | ConvertTo-Json)"
+                          exit 0
+                        }
+                        catch {
+                          $retryCount++
+                          Write-Host "Attempt $retryCount failed: $($_.Exception.Message)"
+                          if ($retryCount -eq $maxRetries) {
+                            Write-Host "##vso[task.logissue type=warning]Health check failed after $maxRetries attempts"
+                          }
+                        }
+                      }
