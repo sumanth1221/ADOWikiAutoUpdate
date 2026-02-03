@@ -1,8 +1,8 @@
 {
-    "recommendations": [
-        "ms-dotnettools.csharp",
-        "ms-azuretools.vscode-azurefunctions",
-        "ms-vscode.azure-account",
-        "ms-dotnettools.csdevkit"
-    ]
+  "recommendations": [
+    "ms-azuretools.vscode-azurefunctions",
+    "ms-dotnettools.csharp",
+    "ms-vscode.azure-account",
+    "ms-dotnettools.csdevkit"
+  ]
 }
