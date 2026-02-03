@@ -2,7 +2,7 @@ namespace ADOWikiAutoUpdate.Core.Utilities;
 
 /// <summary>
 /// A simple calculator utility class that provides basic arithmetic operations.
-/// This calculator supports addition of numbers.
+/// This calculator supports addition and subtraction of numbers.
 /// </summary>
 public static class Calculator
 {
