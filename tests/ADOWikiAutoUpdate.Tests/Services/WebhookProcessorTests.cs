@@ -162,12 +162,29 @@ public class WebhookProcessorShouldProcessTests
     }
 
     [Fact]
-    public void ShouldProcess_WithMergedEvent_ShouldReturnTrue()
+    public void ShouldProcess_WithMergedEvent_ButActiveStatus_ShouldReturnFalse()
     {
-        // Arrange - even if status is not "completed", merged event type should pass
+        // Arrange - merged event type with non-completed status should NOT pass
+        // because we require status to be "completed" regardless of event type
         var processor = CreateWebhookProcessor();
         var payload = CreateValidPayload();
         payload.Resource!.Status = "active";
+        payload.EventType = "git.pullrequest.merged";
+
+        // Act
+        var result = processor.ShouldProcess(payload);
+
+        // Assert - should be false because status is not "completed"
+        result.Should().BeFalse();
+    }
+
+    [Fact]
+    public void ShouldProcess_WithMergedEventAndCompletedStatus_ShouldReturnTrue()
+    {
+        // Arrange - merged event with completed status should pass
+        var processor = CreateWebhookProcessor();
+        var payload = CreateValidPayload();
+        payload.Resource!.Status = "completed";
         payload.EventType = "git.pullrequest.merged";
 
         // Act

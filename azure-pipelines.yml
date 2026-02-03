@@ -21,9 +21,10 @@ pr:
 variables:
   buildConfiguration: 'Release'
   dotnetVersion: '8.x'
-  azureSubscription: 'AzureServiceConnection'  # Service connection name
-  functionAppName: 'func-adowiki-prod'         # Your function app name
-  resourceGroupName: 'rg-adowiki-prod'         # Your resource group
+  # TODO: Update these values for your environment
+  azureSubscription: 'YOUR_AZURE_SERVICE_CONNECTION'  # Azure DevOps service connection name
+  functionAppName: 'YOUR_FUNCTION_APP_NAME'           # Your Azure Function App name
+  resourceGroupName: 'YOUR_RESOURCE_GROUP'            # Your Azure resource group name
   workingDirectory: '$(System.DefaultWorkingDirectory)/src/ADOWikiAutoUpdate.Functions'
 
 stages:
