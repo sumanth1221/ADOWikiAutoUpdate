@@ -5,19 +5,29 @@ An enterprise-grade Azure Function that automatically updates your Azure DevOps 
 ## Features
 
 - 🚀 **Automatic Wiki Updates**: Automatically generates release notes in your ADO Wiki when PRs are merged
-- 🔒 **Secure**: Webhook signature validation, configurable authorization
+- 🤖 **AI-Powered Content**: Uses Azure OpenAI (GPT-4) to generate professional, detailed release notes
+- 🔒 **Secure**: Webhook signature validation, function-level authorization, Key Vault integration
 - ⚡ **Resilient**: Built-in retry policies, circuit breakers, and timeouts
-- 📝 **Customizable**: Flexible templates, configurable content options
-- 🏗️ **Enterprise-Ready**: Clean architecture, comprehensive logging, telemetry
+- 📝 **Customizable**: Flexible templates, configurable content options, skip patterns
+- 🏗️ **Enterprise-Ready**: Clean architecture, comprehensive logging, Application Insights telemetry
+- 🎯 **Smart Filtering**: Skip wiki updates using PR title patterns like `[skip-wiki]` or `[no-wiki]`
 
 ## Architecture
 
 ```
-┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐
-│   Azure DevOps  │────▶│  Azure Function  │────▶│   ADO Wiki      │
-│   (Webhook)     │     │  (This Service)  │     │   (Updated)     │
-└─────────────────┘     └──────────────────┘     └─────────────────┘
+┌─────────────────┐     ┌──────────────────┐     ┌─────────────────┐     ┌─────────────────┐
+│   Azure DevOps  │────▶│  Azure Function  │────▶│   Azure OpenAI  │────▶│   ADO Wiki      │
+│   (Webhook)     │     │  (This Service)  │     │   (GPT-4)       │     │   (Updated)     │
+└─────────────────┘     └──────────────────┘     └─────────────────┘     └─────────────────┘
 ```
+
+### How It Works
+
+1. **PR Completed**: A pull request is merged to main/master
+2. **Webhook Triggered**: Azure DevOps sends a webhook to the Function App
+3. **PR Analysis**: Function retrieves PR details, diff, and linked work items
+4. **AI Processing**: Azure OpenAI generates professional release notes from the changes
+5. **Wiki Updated**: Release notes are added to the Azure DevOps Wiki
 
 ## Quick Start
 
@@ -26,8 +36,9 @@ An enterprise-grade Azure Function that automatically updates your Azure DevOps 
 - .NET 8.0 SDK
 - Azure Functions Core Tools v4
 - Azure DevOps organization with Wiki enabled
+- Azure OpenAI resource with GPT-4 deployment
 - Personal Access Token (PAT) with scopes:
-  - `Code (Read)` - To read PR details
+  - `Code (Read)` - To read PR details and diffs
   - `Wiki (Read & Write)` - To update wiki pages
   - `Work Items (Read)` - To read linked work items
 
@@ -47,6 +58,9 @@ An enterprise-grade Azure Function that automatically updates your Azure DevOps 
    | `Wiki__WikiName` | Name of your wiki (usually same as project name for project wikis) |
    | `Wiki__WikiProject` | Project containing the wiki |
    | `Wiki__BasePath` | Base path for release notes (e.g., `/Release-Notes`) |
+   | `AI__Endpoint` | Azure OpenAI endpoint URL |
+   | `AI__ApiKey` | Azure OpenAI API key |
+   | `AI__ModelDeployment` | Model deployment name (e.g., `gpt-4o`) |
 
 ### Running Locally
 
@@ -122,6 +136,26 @@ curl -X POST http://localhost:7071/api/webhooks/pullrequest \
 | `ExcludedRepositories` | string[] | [] | Repos to exclude |
 | `RequiredLabels` | string[] | [] | Required labels to trigger |
 | `ExcludedLabels` | string[] | `[no-wiki, skip-release-notes]` | Labels that skip wiki update |
+| `SkipTitlePatterns` | string[] | `[[skip-wiki], [no-wiki]]` | PR title patterns that skip wiki update |
+
+### AI Settings
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `Enabled` | bool | true | Enable AI-powered content generation |
+| `Provider` | string | `AzureOpenAI` | AI provider (AzureOpenAI) |
+| `Endpoint` | string | Required | Azure OpenAI endpoint URL |
+| `ApiKey` | string | Required | Azure OpenAI API key |
+| `ModelDeployment` | string | `gpt-4o` | Model deployment name |
+| `MaxTokens` | int | 1000 | Maximum tokens for response |
+| `Temperature` | double | 0.3 | Creativity level (0-1) |
+| `MaxDiffSize` | int | 30000 | Maximum diff size to analyze |
+| `MaxFilesToAnalyze` | int | 20 | Maximum files to include in analysis |
+| `TimeoutSeconds` | int | 60 | AI request timeout |
+| `IncludeTechnicalDetails` | bool | true | Include technical details in notes |
+| `DetectBreakingChanges` | bool | true | Detect and highlight breaking changes |
+| `ContentStyle` | string | `Professional` | Writing style for content |
+| `FallbackBehavior` | string | `UseBasicTemplate` | Behavior when AI fails |
 
 ### Resilience Settings
 
@@ -135,6 +169,20 @@ curl -X POST http://localhost:7071/api/webhooks/pullrequest \
 | `CircuitBreakerSamplingDurationSeconds` | int | 30 | Sampling window |
 | `CircuitBreakerBreakDurationSeconds` | int | 30 | Break duration |
 | `TimeoutSeconds` | int | 30 | Request timeout |
+
+## Skipping Wiki Updates
+
+You can skip wiki updates for specific PRs using:
+
+### PR Title Patterns
+Add any of these patterns to your PR title:
+- `[skip-wiki]` - e.g., `[skip-wiki] Fix minor typo`
+- `[no-wiki]` - e.g., `Update README [no-wiki]`
+
+### PR Labels
+Add any of these labels to your PR:
+- `no-wiki`
+- `skip-release-notes`
 
 ## Custom Templates
 
@@ -234,6 +282,7 @@ az keyvault create \
 # Add secrets
 az keyvault secret set --vault-name kv-ado-wiki-update --name AzureDevOpsPAT --value "your-pat"
 az keyvault secret set --vault-name kv-ado-wiki-update --name WebhookSecret --value "your-secret"
+az keyvault secret set --vault-name kv-ado-wiki-update --name OpenAIApiKey --value "your-openai-key"
 
 # Enable managed identity
 az functionapp identity assign --name func-ado-wiki-update --resource-group rg-ado-wiki-update
@@ -247,6 +296,7 @@ az keyvault set-policy --name kv-ado-wiki-update \
 Update app settings to use Key Vault references:
 ```
 AzureDevOps__PersonalAccessToken=@Microsoft.KeyVault(SecretUri=https://kv-ado-wiki-update.vault.azure.net/secrets/AzureDevOpsPAT/)
+AI__ApiKey=@Microsoft.KeyVault(SecretUri=https://kv-ado-wiki-update.vault.azure.net/secrets/OpenAIApiKey/)
 ```
 
 ## Monitoring
