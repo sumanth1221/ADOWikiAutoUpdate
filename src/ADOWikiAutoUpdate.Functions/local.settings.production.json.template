@@ -32,6 +32,8 @@
     "Webhook__AllowedTargetBranches__1": "refs/heads/master",
     "Webhook__ExcludedLabels__0": "no-wiki",
     "Webhook__ExcludedLabels__1": "skip-release-notes",
+    "Webhook__SkipTitlePatterns__0": "[skip-wiki]",
+    "Webhook__SkipTitlePatterns__1": "[no-wiki]",
     "Webhook__SkipWikiWrite": "false",
     
     "AI__Enabled": "true",
