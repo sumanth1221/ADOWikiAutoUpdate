@@ -143,6 +143,23 @@ public static class Calculator
     }
 
     /// <summary>
+    /// Raises a base number to the specified exponent.
+    /// </summary>
+    /// <param name="baseValue">The base number.</param>
+    /// <param name="exponent">The exponent to raise the base to.</param>
+    /// <returns>The result of baseValue raised to the power of exponent.</returns>
+    /// <example>
+    /// <code>
+    /// var result = Calculator.Power(2, 3); // Returns 8
+    /// var result2 = Calculator.Power(5, 0); // Returns 1
+    /// </code>
+    /// </example>
+    public static double Power(double baseValue, double exponent)
+    {
+        return Math.Pow(baseValue, exponent);
+    }
+
+    /// <summary>
     /// Negates a number (returns its additive inverse).
     /// </summary>
     /// <param name="value">The number to negate.</param>

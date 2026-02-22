@@ -309,6 +309,90 @@ public class CalculatorTests
 
     #endregion
 
+    #region Power Tests
+
+    [Fact]
+    public void Power_PositiveBaseAndExponent_ReturnsCorrectResult()
+    {
+        // Arrange & Act
+        var result = Calculator.Power(2, 3);
+
+        // Assert
+        Assert.Equal(8, result);
+    }
+
+    [Fact]
+    public void Power_ExponentZero_ReturnsOne()
+    {
+        // Arrange & Act
+        var result = Calculator.Power(5, 0);
+
+        // Assert
+        Assert.Equal(1, result);
+    }
+
+    [Fact]
+    public void Power_BaseZero_ReturnsZero()
+    {
+        // Arrange & Act
+        var result = Calculator.Power(0, 5);
+
+        // Assert
+        Assert.Equal(0, result);
+    }
+
+    [Fact]
+    public void Power_NegativeExponent_ReturnsCorrectResult()
+    {
+        // Arrange & Act
+        var result = Calculator.Power(2, -2);
+
+        // Assert
+        Assert.Equal(0.25, result);
+    }
+
+    [Fact]
+    public void Power_NegativeBase_EvenExponent_ReturnsPositive()
+    {
+        // Arrange & Act
+        var result = Calculator.Power(-3, 2);
+
+        // Assert
+        Assert.Equal(9, result);
+    }
+
+    [Fact]
+    public void Power_NegativeBase_OddExponent_ReturnsNegative()
+    {
+        // Arrange & Act
+        var result = Calculator.Power(-2, 3);
+
+        // Assert
+        Assert.Equal(-8, result);
+    }
+
+    [Fact]
+    public void Power_FractionalExponent_ReturnsCorrectResult()
+    {
+        // Arrange & Act
+        var result = Calculator.Power(9, 0.5);
+
+        // Assert
+        Assert.Equal(3, result, 10);
+    }
+
+    [Fact]
+    public void Power_BaseOne_ReturnsOne()
+    {
+        // Arrange & Act
+        var result = Calculator.Power(1, 100);
+
+        // Assert
+        Assert.Equal(1, result);
+    }
+
+    #endregion
+
     #region Negate Tests
 
     [Fact]
